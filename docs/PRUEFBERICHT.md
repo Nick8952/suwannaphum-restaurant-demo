@@ -278,3 +278,20 @@ für headless Chrome); er verschwand nach wenigen Minuten. Audits laufen deshalb
 
 **Offen nach dem Go-live:** E-Mail-Adresse des Restaurants im Impressum, Google Search Console mit Sitemap, Kündigung des alten
 Hoststar-Baukastens, Kontrolle des automatischen Vercel-Builds beim nächsten Push.
+
+## Festtage 2026/27: Hinweise mit Popup (16.12.2026)
+
+Auftrag des Restaurants über Nick: 24. bis 27.12. und 31.12. bis 3.1. geschlossen, 28. bis 30.12. 11.00 bis 21.00 Uhr, ab 4.1. normal;
+Popup beim Öffnen der Website, dieselben Angaben auf der Startseite, ab 4.1. automatisch weg (Entscheidungen 29 bis 32).
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `npm run pruefen` (Inhalte, 17 Zeitlogik-Tests, Lint, Typen), Build, `export:pruefen`, `seed -- --probe`, Studio-Typecheck | grün |
+| `npm run qa` lokal | Audit 28/28, Funktionen 72/72 (11 neue Popup-Prüfungen mit simuliertem Datum aus `data/hinweise.json`) |
+| Stichtage mit simuliertem Datum | 23.12. Wochenplan · 24.12. und 31.12. bis 3.1. geschlossen · 28. bis 30.12. 11.00 bis 21.00 Uhr · 4.1. kein Popup, keine Hinweise, Montagsplan |
+| Ohne React (JS-Chunks blockiert) am 4.1. | 0 Hinweise sichtbar (Inline-Skript) |
+
+Codex (nur lesend): 3 Befunde. (1) Abgelaufene Hinweise blitzen in einem alten Build bis zur Hydration auf bzw. bleiben ohne
+JavaScript stehen, weil Vercel nicht wöchentlich baut: behoben mit Inline-Skript. (2) Küchenschluss an den Sonderöffnungstagen
+nicht angegeben, die Website zeigt bis 21.00 «geöffnet»: offen, Frage an das Restaurant (nichts erfunden). (3) Stichtage nicht
+geprüft: von Hand mit simuliertem Datum nachgeholt (Tabelle oben).

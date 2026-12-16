@@ -14,11 +14,33 @@ const hinweise = JSON.parse(readFileSync("data/hinweise.json", "utf8"));
 const TEL = "tel:" + einstellungen.telefon.replace(/\s/g, "");
 const GERICHTE = karte.kategorien.reduce((n, k) => n + k.gerichte.length, 0);
 const UNTERPFAD = new URL(BASE).pathname.replace(/\/$/, "");
-async function frisch({ breite = 1440, hoehe = 900, reduziert = false } = {}) {
+/**
+ * Neuer Browserkontext. Solange ein befristeter Hinweis aktiv ist, öffnet die Website beim Laden den Hinweis-Popup; die übrigen
+ * Prüfungen schliessen ihn nach jedem Seitenaufruf (wie ein Gast), ausser `popup: true`. `datum` (ISO-Zeitpunkt) stellt die Uhr
+ * der Seite auf einen anderen Tag, um Popup und Hinweise datumsunabhängig zu prüfen.
+ */
+async function frisch({ breite = 1440, hoehe = 900, reduziert = false, popup = false, datum } = {}) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
   await page.setViewport({ width: breite, height: hoehe });
   if (reduziert) await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  if (datum) {
+    await page.emulateTimezone("Europe/Zurich");
+    await page.evaluateOnNewDocument((ziel) => {
+      const versatz = new Date(ziel).getTime() - Date.now();
+      const Echt = Date;
+      globalThis.Date = class extends Echt { constructor(...a) { if (a.length) super(...a); else super(Echt.now() + versatz); } static now() { return Echt.now() + versatz; } };
+    }, datum);
+  }
+  if (!popup) {
+    const laden = page.goto.bind(page);
+    page.goto = async (...args) => {
+      const antwort = await laden(...args);
+      await warten(250);
+      await page.evaluate(() => document.querySelector("dialog.hinweis-popup[open]")?.close()).catch(() => {});
+      return antwort;
+    };
+  }
   return { ctx, page, extern: externeAnfragen(page) };
 }
 
@@ -137,8 +159,11 @@ async function frisch({ breite = 1440, hoehe = 900, reduziert = false } = {}) {
   ok("Heute-Anzeige nennt den Küchenschluss (falls heute abends offen)", kueche.length === 0 || kueche.every((k) => heuteText.includes(`Küche bis ${k}`)));
   ok("Öffnungszeiten-Liste: heutiger Tag markiert (aria-current=date)", await page.evaluate((w) => document.querySelector('.zeiten li[aria-current="date"]')?.textContent.includes(w), wochentag));
   ok("Öffnungszeiten-Liste: 7 Tage abgedeckt, Küchenschluss abends, Sonntag geschlossen", await page.evaluate(() => { const t = document.querySelector(".zeiten").textContent; return t.includes("Sonntag") && t.includes("geschlossen") && t.includes("Küche bis 20.30") && t.includes("Küche bis 21.00"); }));
-  const abgelaufen = hinweise.filter((h) => h.anzeigenBis < new Date().toISOString().slice(0, 10)).length;
-  ok(`Hinweise: ${abgelaufen} abgelaufene(r) Hinweis(e) sind nicht sichtbar`, await page.evaluate((n) => [...document.querySelectorAll(".hinweis")].filter((h) => h.getBoundingClientRect().height > 0 && !h.hidden).length === 0 || n === 0, abgelaufen));
+  const tagZuerich = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(new Date());
+  const abgelaufen = hinweise.filter((h) => h.anzeigenBis < tagZuerich).length;
+  const aktiveTitel = hinweise.filter((h) => h.anzeigenVon <= tagZuerich && tagZuerich <= h.anzeigenBis).map((h) => h.titel).sort();
+  const sichtbareTitel = await page.evaluate(() => [...document.querySelectorAll(".hinweis")].filter((h) => h.getBoundingClientRect().height > 0 && !h.hidden).map((h) => h.querySelector("p").textContent.trim()).sort());
+  ok(`Hinweise: genau die heute aktiven sichtbar (${aktiveTitel.length}), ${abgelaufen} abgelaufene(r) nicht`, JSON.stringify(sichtbareTitel) === JSON.stringify(aktiveTitel), sichtbareTitel.join(" | "));
   await ctx.close();
 }
 
@@ -195,6 +220,48 @@ async function frisch({ breite = 1440, hoehe = 900, reduziert = false } = {}) {
   await n.page.goto(BASE + "/", { waitUntil: "networkidle0" });
   ok("Normale Bewegung: ein Einstiegsmoment, sonst keine Scrollführung (kein scroll-snap auf der Seite, Body scrollt frei)", await n.page.evaluate(() => getComputedStyle(document.querySelector(".einstieg > *")).animationName !== "none" && getComputedStyle(document.documentElement).scrollSnapType === "none" && getComputedStyle(document.body).overflowY !== "hidden"));
   await n.ctx.close();
+}
+
+// 9) Hinweis-Popup: erscheint an einem Tag mit aktivem Hinweis, schliesst per Knopf und Escape, kommt beim Seitenwechsel nicht wieder,
+//    erscheint nach Ablauf aller Hinweise nicht mehr. Die Tage kommen aus data/hinweise.json (keine festen Daten in der Prüfung).
+{
+  const heute = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(new Date());
+  const kommende = hinweise.filter((h) => h.anzeigenBis >= heute);
+  if (!kommende.length) {
+    ok("Popup: kein aktueller oder kommender Hinweis, also kein Popup", true);
+    const { ctx, page } = await frisch({ popup: true });
+    await page.goto(BASE + "/", { waitUntil: "networkidle0" }); await warten(400);
+    ok("Popup: erscheint ohne aktiven Hinweis nicht", !(await page.$("dialog.hinweis-popup[open]")));
+    await ctx.close();
+  } else {
+    const tag = kommende.map((h) => (h.anzeigenVon > heute ? h.anzeigenVon : heute)).sort()[0];
+    const aktiv = kommende.filter((h) => h.anzeigenVon <= tag && tag <= h.anzeigenBis);
+    for (const breite of [390, 1440]) {
+      const { ctx, page } = await frisch({ breite, hoehe: breite < 500 ? 844 : 900, popup: true, datum: `${tag}T12:00:00+01:00` });
+      await page.goto(BASE + "/", { waitUntil: "networkidle0" }); await warten(500);
+      const info = await page.evaluate(() => { const d = document.querySelector("dialog.hinweis-popup[open]"); if (!d) return null; const r = d.getBoundingClientRect(); return { punkte: d.querySelectorAll(".hinweis-popup-liste > li").length, zeiten: d.querySelectorAll(".gewohnte-zeiten li").length, passt: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, fokus: d.contains(document.activeElement), oben: d.scrollTop === 0, knopfSichtbar: (() => { const k = d.querySelector("form button").getBoundingClientRect(); return k.top >= 0 && k.bottom <= innerHeight; })(), knopf: d.querySelector("button")?.getBoundingClientRect().height ?? 0 }; });
+      ok(`Popup ${breite}px: am ${tag} offen mit ${aktiv.length} Hinweis(en), ganz im Bild, beginnt oben, Fokus im Dialog, «Schliessen» sichtbar und ≥ 44 px`, info && info.punkte === aktiv.length && info.passt && info.oben && info.fokus && info.knopfSichtbar && info.knopf >= 44, JSON.stringify(info));
+      await page.keyboard.press("Escape"); await warten(200);
+      ok(`Popup ${breite}px: Escape schliesst`, !(await page.$("dialog.hinweis-popup[open]")));
+      await page.evaluate(() => [...document.querySelectorAll('a[href$="/speisekarte/"]')].find((a) => a.getBoundingClientRect().height > 0)?.click()); await warten(800);
+      ok(`Popup ${breite}px: Seitenwechsel zur Speisekarte erfolgt`, page.url().endsWith("/speisekarte/"));
+      ok(`Popup ${breite}px: kommt nach dem Schliessen beim Seitenwechsel nicht wieder`, !(await page.$("dialog.hinweis-popup[open]")));
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await frisch({ popup: true, datum: `${tag}T12:00:00+01:00` });
+      await page.goto(BASE + "/", { waitUntil: "networkidle0" }); await warten(500);
+      await page.click("dialog.hinweis-popup[open] form button"); await warten(200);
+      ok("Popup: Knopf «Schliessen» schliesst, Startseite zeigt dieselben Hinweise", !(await page.$("dialog.hinweis-popup[open]")) && (await page.$$eval(".hinweis:not([hidden])", (l) => l.length)) === aktiv.length);
+      ok("Popup: nichts im Browser gespeichert", (await page.evaluate(() => Object.keys(localStorage).length + Object.keys(sessionStorage).length)) === 0 && (await page.evaluate(() => document.cookie)) === "");
+      await ctx.close();
+    }
+    const danach = new Date(new Date(`${kommende.map((h) => h.anzeigenBis).sort().at(-1)}T12:00:00+01:00`).getTime() + 86_400_000).toISOString();
+    const { ctx, page } = await frisch({ popup: true, datum: danach });
+    await page.goto(BASE + "/", { waitUntil: "networkidle0" }); await warten(500);
+    ok(`Popup: nach Ablauf (${danach.slice(0, 10)}) kein Popup und keine Hinweise auf der Startseite`, !(await page.$("dialog.hinweis-popup[open]")) && (await page.$$eval(".hinweis:not([hidden])", (l) => l.length)) === 0);
+    await ctx.close();
+  }
 }
 
 await browser.close();

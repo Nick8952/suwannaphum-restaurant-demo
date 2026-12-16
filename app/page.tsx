@@ -56,8 +56,12 @@ export default async function Startseite() {
         </div>
       </div>
       <div className="behaelter mt-6 empty:hidden">
-        <Hinweise hinweise={hinweise} buildDatum={lokal(jetzt).datum} titel={t.ui.hinweiseTitel} />
+        <Hinweise hinweise={hinweise} buildDatum={lokal(jetzt).datum} titel={t.ui.hinweiseTitel} oeffnungszeiten={o} texte={t.ui} />
       </div>
+      {/* Vercel baut nur bei einem Push neu: Der statische Stand enthält die Hinweise des Build-Tags. Dieses Skript läuft vor dem
+          ersten Zeichnen und blendet sie nach dem heutigen Datum in Zürich ein oder aus, damit abgelaufene Hinweise nicht aufblitzen,
+          bis React übernimmt (gleiche Regel wie hinweisAktiv in lib/content/zeit.ts). */}
+      <script dangerouslySetInnerHTML={{ __html: `(function(){try{var d=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Zurich"}).format(new Date());document.querySelectorAll(".hinweis[data-von]").forEach(function(e){e.hidden=!(e.getAttribute("data-von")<=d&&d<=e.getAttribute("data-bis"))})}catch(e){}})()` }} />
 
       {/* Mittagsbuffet */}
       <section className="behaelter abschnitt" aria-labelledby="buffet-titel">

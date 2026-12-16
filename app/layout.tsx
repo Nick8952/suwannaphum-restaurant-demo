@@ -10,6 +10,8 @@ import { Kopfzeile } from "@/components/Kopfzeile";
 import { Fusszeile } from "@/components/Fusszeile";
 import { MobilLeiste } from "@/components/MobilLeiste";
 import { Einwilligung } from "@/components/Einwilligung";
+import { HinweisPopup } from "@/components/HinweisPopup";
+import { lokal } from "@/lib/content/zeit";
 
 // Beide Schriften (SIL OFL, fontsource-Pakete) werden über next/font/local ausgeliefert: Preload, font-display swap,
 // angepasste Fallback-Metriken, keine Anfrage an Dritte. Die Thai-Glyphen derselben Familien kommen über @font-face mit
@@ -50,10 +52,12 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const q = await inhaltsquelle();
-  const [e, t, o, buffet] = await Promise.all([q.getEinstellungen(), q.getTexte(), q.getOeffnungszeiten(), q.getBuffet()]);
+  const [e, t, o, buffet, hinweise] = await Promise.all([q.getEinstellungen(), q.getTexte(), q.getOeffnungszeiten(), q.getBuffet(), q.getHinweise()]);
   return (
     <html lang="de-CH" className={`${schriftTitel.variable} ${schriftText.variable}`}>
       <body>
+        {/* Erstes Element im Body: nach dem Schliessen des Popups beginnt die Tastaturnavigation wieder oben */}
+        <HinweisPopup hinweise={hinweise} buildDatum={lokal(new Date()).datum} titel={t.ui.hinweiseTitel} schliessen={t.kopf.schliessen} oeffnungszeiten={o} texte={t.ui} />
         <a href="#inhalt" className="nur-sr klein focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-tinte focus:px-4 focus:py-3 focus:font-semibold focus:text-elfenbein">
           {t.ui.zumInhalt}
         </a>

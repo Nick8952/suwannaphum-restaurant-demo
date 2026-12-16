@@ -153,6 +153,8 @@ export const hinweisSchema = z
     geschlossenAb: uhrzeitSchema.optional(),
     /** Nur Sonderöffnungszeiten: die Zeitfenster, die an den betroffenen Tagen gelten (leer = geschlossen) */
     zeiten: z.array(zeitfensterSchema).optional(),
+    /** Die gewohnten Öffnungszeiten (Wochenplan) unter dem Hinweis anzeigen, z. B. «ab 4. Januar wieder normal geöffnet» */
+    oeffnungszeitenZeigen: z.boolean().optional(),
     herkunft: z.array(herkunftSchema).min(1),
     freigabe: freigabeSchema,
   })

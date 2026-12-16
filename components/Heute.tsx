@@ -25,7 +25,7 @@ export function Heute({ oeffnungszeiten: o, hinweise, texte: t, start, buildStan
         {start.titel}, {tag}: {stand.offen ? (stand.kuecheOffen ? "geöffnet" : "geöffnet, Küche geschlossen") : t.geschlossen}
       </p>
       <p>
-        {ferien ? <>{stand.sonder?.titel}: {t.geschlossen}</> : <>{stand.sonder ? `${stand.sonder.titel}: ` : ""}{zeitenText(stand.zeiten, start.geschlossen, t.uhr)}</>}
+        {ferien ? <>{stand.sonder?.titel}</> : <>{stand.sonder ? `${stand.sonder.titel}: ` : ""}{zeitenText(stand.zeiten, start.geschlossen, t.uhr)}</>}
         {!ferien && kueche.length ? <span className="block sm:ml-3 sm:inline">{start.kueche} {kueche.join(` ${t.uhr}, `)} {t.uhr}</span> : null}
       </p>
     </div>

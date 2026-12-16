@@ -15,8 +15,8 @@ import {
  * überführt sie in das Domainmodell (lib/content/modell.ts) und prüft sie gegen dieselben Schemas wie die lokalen Inhalte.
  * Die Website bleibt ein statischer Export: Änderungen in Sanity werden sichtbar, sobald ein neuer Build gelaufen ist
  * (Webhook → Vercel-Deploy-Hook, siehe docs/SANITY-VERCEL-EINRICHTUNG.md). Zeitlich begrenzte Hinweise werden zusätzlich im Browser
- * gegen das aktuelle Datum geprüft (components/Hinweise.tsx), damit sie auch ohne Build verschwinden; der wöchentliche Build der CI
- * räumt den statischen Stand nach.
+ * gegen das aktuelle Datum geprüft (components/Hinweise.tsx, HinweisPopup.tsx, Inline-Skript in app/page.tsx), damit sie auch ohne
+ * neuen Build verschwinden (Vercel baut nur bei Push oder Deploy-Hook).
  *
  * Bilder kommen nicht vom Sanity-CDN, sondern aus einem lokalen Spiegel (scripts/sanity-bilder.mts), damit die Website
  * weiterhin keine Anfragen an Dritte auslöst. Die Dokumenttypen und Felder entsprechen studio/schemas/. Import: scripts/seed.mts.
@@ -43,7 +43,7 @@ const GERICHT = `{ _key, nummer, name, nameThai, beschreibung, portion, "schaerf
 const ABFRAGEN = {
   einstellungen: `*[_id == "einstellungen"][0]{ name, kurzname, nameThai, claim, adresse, telefon, email, routenlink, reservation, takeaway, "lieferdienste": coalesce(lieferdienste[]{ _key, name, url, hinweis, ${HERKUNFT}, freigabe }, []), "zahlungsmethoden": coalesce(zahlungsmethoden[]{ _key, name }, []), zahlungsmethodenHinweis, "logo": logo${BILD}, "logoSchriftzug": logoSchriftzug${BILD}, "seoBild": seoBild${BILD}, ${HERKUNFT}, freigabe }`,
   oeffnungszeiten: `*[_id == "oeffnungszeiten"][0]{ zeitzone, "tage": coalesce(tage[]{ tag, "zeiten": coalesce(zeiten[]{ _key, von, bis, kuecheBis }, []) }, []), kuechenHinweis, ${HERKUNFT}, freigabe }`,
-  hinweise: `*[_type == "hinweis"] | order(anzeigenVon desc){ "_key": _id, art, titel, text, anzeigenVon, anzeigenBis, geschlossenVon, geschlossenBis, "geschlossenAb": select(art == "betriebsferien" => geschlossenAb), "zeiten": select(art == "sonderoeffnungszeiten" => zeiten[]{ _key, von, bis, kuecheBis }), ${HERKUNFT}, freigabe }`,
+  hinweise: `*[_type == "hinweis"] | order(anzeigenVon desc){ "_key": _id, art, titel, text, anzeigenVon, anzeigenBis, geschlossenVon, geschlossenBis, "geschlossenAb": select(art == "betriebsferien" => geschlossenAb), "zeiten": select(art == "sonderoeffnungszeiten" => zeiten[]{ _key, von, bis, kuecheBis }), oeffnungszeitenZeigen, ${HERKUNFT}, freigabe }`,
   buffet: `*[_id == "buffet"][0]{ titel, untertitel, text, "tage": coalesce(tage, []), von, bis, "abPreis": coalesce(abPreis, false), "angebote": coalesce(angebote[]{ _key, titel, preis, inklusive, hinweis }, []), "bild": bild${BILD}, ${HERKUNFT}, freigabe }`,
   speisekarte: `*[_id == "speisekarte"][0]{ titel, einleitung, schaerfe{ titel, text, "stufen": coalesce(stufen[]{ grad, text }, []) }, deklaration{ titel, einleitung, "eintraege": coalesce(eintraege[]{ _key, produkt, land }, []) }, allergenTitel, allergenHinweis, pdf, ${HERKUNFT}, freigabe, seoTitel, seoBeschreibung }`,
   kategorien: `*[_type == "kategorie"] | order(reihenfolge asc){ "slug": slug.current, titel, titelThai, untertitel, einleitung, "uebersetzungVorlaeufig": coalesce(uebersetzungVorlaeufig, false), "gerichte": coalesce(gerichte[]${GERICHT}, []), "preistabellen": coalesce(preistabellen[]{ _key, titel, text, "varianten": coalesce(varianten[]${VARIANTE}, []) }, []), "zusaetze": coalesce(zusaetze[]${VARIANTE}, []), fussnote, reihenfolge }`,

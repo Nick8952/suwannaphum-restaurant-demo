@@ -18,5 +18,83 @@
     ],
     "freigabe": "live",
     "geschlossenAb": "14:00"
+  },
+  {
+    "_key": "festtage-2026-zu-1",
+    "art": "betriebsferien",
+    "titel": "Geschlossen vom 24. bis 27. Dezember",
+    "text": "Von Donnerstag, 24. Dezember, bis und mit Sonntag, 27. Dezember 2026, bleibt unser Restaurant geschlossen.",
+    "anzeigenVon": "2026-12-16",
+    "anzeigenBis": "2027-01-03",
+    "geschlossenVon": "2026-12-24",
+    "geschlossenBis": "2026-12-27",
+    "herkunft": [
+      {
+        "quelle": "Angabe des Geschäftsführers des Restaurants, übermittelt von Nick Holzbecher am 16.12.2026",
+        "abgerufen": "2026-12-16",
+        "art": "eigene-angabe"
+      }
+    ],
+    "freigabe": "live"
+  },
+  {
+    "_key": "festtage-2026-offen",
+    "art": "sonderoeffnungszeiten",
+    "titel": "Geöffnet vom 28. bis 30. Dezember",
+    "text": "Von Montag, 28. Dezember, bis Mittwoch, 30. Dezember 2026, ist unser Restaurant von 11.00 bis 21.00 Uhr geöffnet.",
+    "anzeigenVon": "2026-12-16",
+    "anzeigenBis": "2027-01-03",
+    "geschlossenVon": "2026-12-28",
+    "geschlossenBis": "2026-12-30",
+    "zeiten": [
+      {
+        "_key": "festtage-2026-offen-1",
+        "von": "11:00",
+        "bis": "21:00"
+      }
+    ],
+    "herkunft": [
+      {
+        "quelle": "Angabe des Geschäftsführers des Restaurants, übermittelt von Nick Holzbecher am 16.12.2026",
+        "abgerufen": "2026-12-16",
+        "art": "eigene-angabe"
+      }
+    ],
+    "freigabe": "live"
+  },
+  {
+    "_key": "festtage-2026-zu-2",
+    "art": "betriebsferien",
+    "titel": "Geschlossen vom 31. Dezember bis 3. Januar",
+    "text": "Von Donnerstag, 31. Dezember 2026, bis und mit Sonntag, 3. Januar 2027, bleibt unser Restaurant geschlossen.",
+    "anzeigenVon": "2026-12-16",
+    "anzeigenBis": "2027-01-03",
+    "geschlossenVon": "2026-12-31",
+    "geschlossenBis": "2027-01-03",
+    "herkunft": [
+      {
+        "quelle": "Angabe des Geschäftsführers des Restaurants, übermittelt von Nick Holzbecher am 16.12.2026",
+        "abgerufen": "2026-12-16",
+        "art": "eigene-angabe"
+      }
+    ],
+    "freigabe": "live"
+  },
+  {
+    "_key": "festtage-2026-normal",
+    "art": "mitteilung",
+    "titel": "Ab 4. Januar wieder normal geöffnet",
+    "text": "Ab Montag, 4. Januar 2027, gelten wieder unsere gewohnten Öffnungszeiten:",
+    "anzeigenVon": "2026-12-16",
+    "anzeigenBis": "2027-01-03",
+    "oeffnungszeitenZeigen": true,
+    "herkunft": [
+      {
+        "quelle": "Angabe des Geschäftsführers des Restaurants, übermittelt von Nick Holzbecher am 16.12.2026",
+        "abgerufen": "2026-12-16",
+        "art": "eigene-angabe"
+      }
+    ],
+    "freigabe": "live"
   }
 ]

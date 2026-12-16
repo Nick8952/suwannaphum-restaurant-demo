@@ -74,6 +74,7 @@ export const hinweis = defineType({
     datum("geschlossenBis", "Betroffen bis", "Nur Betriebsferien und Sonderöffnungszeiten: letzter betroffener Tag."),
     defineField({ name: "geschlossenAb", title: "Am ersten Tag geschlossen ab (optional)", type: "string", description: "Nur Betriebsferien: Uhrzeit HH:MM, ab der das Restaurant am ersten Tag schliesst. Leer = der ganze Tag.", validation: (r) => r.custom(uhrzeit) }),
     defineField({ name: "zeiten", title: "Zeitfenster an diesen Tagen", type: "array", description: "Nur Sonderöffnungszeiten: die Zeiten, die an den betroffenen Tagen gelten. Leer = geschlossen.", of: [defineArrayMember({ type: "zeitfenster" })] }),
+    defineField({ name: "oeffnungszeitenZeigen", title: "Gewohnte Öffnungszeiten darunter anzeigen", type: "boolean", description: "Einschalten, wenn unter dem Hinweis der normale Wochenplan stehen soll (zum Beispiel «Ab 4. Januar wieder normal geöffnet»). Die Zeiten kommen aus «Öffnungszeiten».", initialValue: false }),
     quellen,
     FREIGABE,
   ],

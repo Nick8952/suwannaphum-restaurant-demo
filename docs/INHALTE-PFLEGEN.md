@@ -65,6 +65,10 @@ die Anzeige «Heute» zeigt an den betroffenen Tagen «geschlossen».
 
 **Mitteilung (zum Beispiel neues Gericht, Preisänderung).** Hinweise → Neu → Art «Mitteilung», Text, Anzeigefenster.
 
+**Popup und «wieder normal geöffnet».** Jeder aktive Hinweis erscheint zusätzlich als Popup, sobald jemand die Website öffnet
+(einmal je Besuch). Für einen Abschluss wie «Ab 4. Januar wieder normal geöffnet» eine Mitteilung mit dem Anzeigefenster der
+übrigen Hinweise anlegen und «Gewohnte Öffnungszeiten darunter anzeigen» einschalten; die Zeiten kommen aus «Öffnungszeiten».
+
 **Buffetpreis ändern.** Mittagsbuffet → Angebote → Preis. «Preis als ab-Preis anzeigen» einschalten, wenn weitere Angebote möglich
 sind. Ein zweites Angebot (zum Beispiel mit Bier) als weiteren Eintrag hinzufügen.
 

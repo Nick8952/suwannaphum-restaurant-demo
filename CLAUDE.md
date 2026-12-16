@@ -20,7 +20,8 @@ Studio, keine Anfragen an Dritte im Browser.
 app/                 layout.tsx (Kopf, Fuss, mobile Leiste, Einwilligung ruhend, Schriften via next/font/local, JSON-LD nur bei Freigabe),
                      page.tsx (Start), speisekarte/, restaurant/, kontakt/, impressum/, datenschutz/, not-found.tsx, robots.ts,
                      icon.png + apple-icon.png + favicon.ico (das «S» der Wortmarke, Logo-Gelb), globals.css (Tokens, Klassen, Thai-@font-face mit unicode-range)
-components/          Kopfzeile + Menue (Dialog) + NavLink + MobilLeiste, Fusszeile, Heute (Client, Uhr), Hinweise (Client, Datum),
+components/          Kopfzeile + Menue (Dialog) + NavLink + MobilLeiste, Fusszeile, Heute (Client, Uhr), Hinweise (Client, Datum), HinweisPopup (Dialog beim Öffnen, erstes Body-Element),
+                     GewohnteZeiten (Wochenplan unter einem Hinweis),
                      Zeitenliste (Client, heutiger Tag), Register (Client, aktive Kategorie), Kategorie, GerichtZeile, Chilis, Preis,
                      Buffetblock, Galerie, Aufruf, Seitenkopf, Lieferdienste, Zahlungsmethoden, Bild, SmartLink, RichText, Einwilligung
 lib/content/         modell.ts (EIN Domainmodell als zod-Schemas), konstanten.ts + pfade.ts (ohne zod, auch für Client-Komponenten),
@@ -64,9 +65,10 @@ Einwilligungslogik, Modell «statisch + Rebuild bei Publish»). Design, Komponen
 | Import nach Sanity (nur mit eingerichtetem Projekt) | `npm run seed` · `--force` überschreibt |
 | Studio prüfen | `cd studio && npm run typecheck && SANITY_STUDIO_PROJECT_ID=probe0000 npm run schema:pruefen` |
 
-Vor jedem Commit: `npm run pruefen && npm run build && npm run export:pruefen`. Die CI (`.github/workflows/pages.yml`) macht dasselbe,
-dazu den Import-Trockenlauf, die Browser-Prüfungen und die Studio-Prüfung, und veröffentlicht `out/` auf GitHub Pages; sie läuft
-zusätzlich jede Woche (Montag 03:00 UTC), damit abgelaufene Hinweise auch im statischen Stand verschwinden.
+Vor jedem Commit: `npm run pruefen && npm run build && npm run export:pruefen`. Die CI (`.github/workflows/pruefungen.yml`) prüft
+bei jedem Push dasselbe, dazu Import-Trockenlauf, Browser-Prüfungen und Studio; sie baut **nicht** mehr wöchentlich und veröffentlicht
+nichts. **Vercel baut nur bei einem Push.** Der statische Stand behält deshalb die Hinweise des Build-Tags; abgelaufene blendet ein
+Inline-Skript in `app/page.tsx` vor dem ersten Zeichnen aus, danach `components/Hinweise.tsx` und `HinweisPopup.tsx` nach Datum.
 
 ## Verbindliche Regeln
 
